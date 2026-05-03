@@ -1,6 +1,6 @@
 import { ChatInputCommandInteraction, Guild, ThreadAutoArchiveDuration } from 'discord.js';
 import type { ResolvedConfig } from '../../../config.js';
-import { getDMSession, deleteDMSession, createThreadSession } from '../../../session-registry/index.js';
+import { createThreadSession } from '../../../session-registry/index.js';
 import { isAuthorized } from '../../auth.js';
 import { executeDMTurn } from '../dm-message.js';
 import { getThreadableChannel } from './utils.js';
@@ -11,13 +11,11 @@ export async function handleNew(interaction: ChatInputCommandInteraction, guild:
   }
   if (interaction.channel?.isDMBased()) {
     await interaction.deferReply({ ephemeral: true });
-    const existing = getDMSession(interaction.user.id);
-    if (existing) await deleteDMSession(interaction.user.id);
     const message = interaction.options.getString('message') ?? undefined;
     const suffix = message ? ' — sending your message now' : '. Send a message to begin.';
     await interaction.editReply({ content: `✅ New DM session started${suffix}` });
     if (message) {
-      await executeDMTurn(interaction.user.id, interaction.channel as any, message, config);
+      await executeDMTurn(interaction.user.id, interaction.channel as any, message, config, undefined, true);
     }
     return;
   }

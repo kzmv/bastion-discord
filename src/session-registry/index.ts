@@ -3,7 +3,7 @@ export type { DMSession, ThreadSession, ThreadSessionsFile } from './types.js';
 export {
   getDMSession, createDMSession, setDMSessionPath, setDMSessionName,
   updateDMActivity, setDMProcessSessionId, killDMProcess, deleteDMSession,
-  loadDMSession, allDMSessions,
+  loadDMSession, allDMSessions, archiveSession,
 } from './dm-session.js';
 
 export {

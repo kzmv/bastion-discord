@@ -9,6 +9,12 @@ export function getDMSession(userId: string): DMSession | undefined {
   return dmSessions.get(userId);
 }
 
+export function archiveSession(userId: string, session: DMSession): void {
+  if (session.harnessSessionPath) {
+    threadSessionStore.archiveDMSession(userId, session);
+  }
+}
+
 export function createDMSession(userId: string, harnessType: HarnessType): DMSession {
   const now = new Date();
   const session: DMSession = {

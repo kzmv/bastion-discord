@@ -113,6 +113,13 @@ export class ThreadSessionStore {
     this.schedulePersist();
   }
 
+  archiveDMSession(userId: string, session: DMSession): void {
+    // Archive with unique key so user can have multiple sessions in history
+    const archiveKey = `${userId}-${session.dateCreated.getTime()}`;
+    this.dmState.set(archiveKey, session);
+    this.schedulePersist();
+  }
+
   getPersistedDMSessions(): Map<string, DMSession> {
     return this.dmState;
   }
@@ -126,9 +133,9 @@ export class ThreadSessionStore {
       harnessSessionPath: t.harnessSessionPath,
       dateUpdated: t.dateUpdated,
     }));
-    const dms: ResumeEntry[] = Array.from(this.dmState.values()).map(d => ({
+    const dms: ResumeEntry[] = Array.from(this.dmState.entries()).map(([key, d]) => ({
       kind: 'dm',
-      id: d.userId,
+      id: key, // Use the full key (userId or userId-timestamp for archived)
       name: d.name,
       harnessType: d.harnessType,
       harnessSessionPath: d.harnessSessionPath,

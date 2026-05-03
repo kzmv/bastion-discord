@@ -3,6 +3,7 @@ import type { Message, DMChannel, ThreadChannel } from 'discord.js';
 import type { AgentQuestion } from '../setup/types.js';
 
 type MessageTarget = DMChannel | ThreadChannel;
+const SIZE_BEFORE_CONVERTING_TO_FILE = 3500;
 
 export async function postWorking(channel: MessageTarget): Promise<Message> {
   return channel.send({
@@ -27,7 +28,7 @@ export async function editDone(
   msg: Message,
   content: string,
 ): Promise<void> {
-  if (content.length <= 1900) {
+  if (content.length <= SIZE_BEFORE_CONVERTING_TO_FILE) {
     await msg.edit({
       embeds: [
         new EmbedBuilder()
