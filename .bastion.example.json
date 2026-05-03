@@ -1,0 +1,18 @@
+{
+  "discord": {
+    "token": "YOUR_BOT_TOKEN",
+    "clientId": "YOUR_APPLICATION_ID",
+    "guildId": "YOUR_GUILD_ID",
+    "defaultChannelId": "YOUR_DEFAULT_CHANNEL_ID"
+  },
+  "harness": {
+    "type": "pi-agent-rpc",
+    "path": null,
+    "cwd": null,
+    "idleTimeoutMs": 1800000,
+    "ephemeralTimeoutMs": 60000
+  },
+  "access": {
+    "allowedRoles": []
+  }
+}
