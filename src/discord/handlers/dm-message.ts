@@ -163,7 +163,7 @@ async function runTurn(
       setDMSessionName(userId, message);
     }
     processManager.setIdleTimeout(process, config.harness.ephemeralTimeoutMs, onIdle);
-    await editDone(dmChannel, statusMsg, outputBuffer || '*(no output)*');
+    await editDone(dmChannel, statusMsg, outputBuffer || '*(no output)*', config.redirectServer?.baseUrl);
   });
 
   communicator.on('error', async (err) => { await editError(statusMsg, err.message); });

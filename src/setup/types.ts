@@ -17,6 +17,10 @@ export interface BastionConfig {
   access?: {
     allowedRoles?: string[];
   };
+  redirectServer?: {
+    port?: number;
+    baseUrl: string;
+  };
 }
 
 export interface AgentQuestion {

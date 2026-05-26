@@ -27,6 +27,7 @@ export function createDMSession(userId: string, harnessType: HarnessType): DMSes
     dateUpdated: now,
   };
   dmSessions.set(userId, session);
+  threadSessionStore.persistDMSession(userId, session);
   return session;
 }
 

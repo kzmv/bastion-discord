@@ -80,7 +80,7 @@ export async function handleThreadMessage(
         thread.setName(derived.slice(0, 100)).catch(() => {});
       }
       processManager.setIdleTimeout(managedProcess!, config.harness.idleTimeoutMs, onIdle);
-      await editDone(thread, statusMsg, outputBuffer || '*(no output)*');
+      await editDone(thread, statusMsg, outputBuffer || '*(no output)*', config.redirectServer?.baseUrl);
     });
 
     communicator.on('error', async (err) => { await editError(statusMsg, err.message); });

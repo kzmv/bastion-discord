@@ -14,6 +14,7 @@ export interface ResolvedConfig {
   };
   access: { allowedRoles: string[] };
   sessionStorePath: string;
+  redirectServer: { port: number; baseUrl: string } | null;
 }
 
 export async function loadConfig(): Promise<ResolvedConfig> {
@@ -54,5 +55,11 @@ export async function loadConfig(): Promise<ResolvedConfig> {
     },
     access: { allowedRoles: raw.access?.allowedRoles ?? [] },
     sessionStorePath: join(raw.harness?.cwd ?? process.cwd(), '.bastion', 'thread-sessions.json'),
+    redirectServer: raw.redirectServer
+      ? (() => {
+          if (!raw.redirectServer!.baseUrl) throw new Error('config.redirectServer.baseUrl is required (use your Tailscale hostname/IP)');
+          return { port: raw.redirectServer!.port ?? 7878, baseUrl: raw.redirectServer!.baseUrl };
+        })()
+      : null,
   };
 }

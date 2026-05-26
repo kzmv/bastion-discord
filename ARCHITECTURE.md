@@ -137,35 +137,101 @@ graph LR
 
 ### `src/discord/handlers/dm-message.ts` — DM Turn Engine
 
-The single code path for all DM turns. Called by every DM entry point.
+The single code path for all DM turns. Refactored into three explicit layers with a state-machine approach.
+
+#### Architecture Layers
+
+```mermaid
+graph TD
+    subgraph L1["Layer 1: Session Resolution"]
+        RS[resolveSession]
+        SI[SessionIntent<br/>FRESH / CONTINUE / RESUME]
+        RS --> SI
+    end
+
+    subgraph L2["Layer 2: Process Management"]
+        RP[resolveProcess]
+        SP[spawn / reuse]
+        RP --> SP
+    end
+
+    subgraph L3["Layer 3: Turn Execution"]
+        RT[runTurn]
+        EV[event handling]
+        RT --> EV
+    end
+
+    ED[executeDMTurn] --> L1
+    L1 --> L2
+    L2 --> L3
+```
+
+#### SessionIntent States
+
+| Intent | Trigger | Archive Old? | Path Used |
+|--------|---------|--------------|-----------|
+| `FRESH` | DM message (dead process) or `/new` | Yes | undefined (new session) |
+| `CONTINUE` | DM message (live process) | No | existing path |
+| `RESUME` | `/resume` or select menu | No | explicitPath |
+
+#### Entry Point Mapping
+
+```
+┌─────────────────┬──────────────┬────────────┬─────────────────┐
+│ Entry Point     │ explicitPath │ forceFresh │ Intent Result   │
+├─────────────────┼──────────────┼────────────┼─────────────────┤
+│ DM Message      │ undefined    │ false      │ CONTINUE/FRESH  │
+│ /new            │ undefined    │ true       │ FRESH           │
+│ /resume         │ entry.path   │ false      │ RESUME          │
+│ Select menu     │ entry.path   │ false      │ RESUME          │
+└─────────────────┴──────────────┴────────────┴─────────────────┘
+```
+
+#### Turn Flow
 
 ```mermaid
 sequenceDiagram
     participant Caller as /new · /resume · DM message · select menu
     participant DM as executeDMTurn()
+    participant L1 as resolveSession()
+    participant L2 as resolveProcess()
+    participant L3 as runTurn()
     participant SR as Session Registry
     participant PM as ProcessManager
     participant H as Harness Process
 
-    Caller->>DM: userId, channel, message, config, [harnessSessionPath]
-    DM->>SR: getOrCreate DMSession
-    DM->>PM: getBySessionId(processSessionId)
+    Caller->>DM: userId, message, config<br/>[explicitPath], [forceFresh]
+    DM->>L1: resolveSession(userId, type, explicitPath?, forceFresh?)
+    L1->>SR: getDMSession / archiveSession / createDMSession
+    L1-->>DM: { intent, session, targetPath }
+
+    DM->>L2: resolveProcess(session, targetPath, config)
     alt no live process
-        DM->>PM: spawn(processSessionId, { harnessSessionPath })
-        PM->>H: start process + loadSession or newSession
-    else live process, different session path
-        DM->>H: communicator.loadSession(harnessSessionPath)
-        DM->>SR: setDMSessionPath(userId, path)
+        L2->>PM: spawn(processSessionId, { harnessSessionPath: targetPath })
+        PM->>H: start process
+    else live process, different path
+        L2->>H: communicator.loadSession(targetPath)
+        L2->>SR: setDMSessionPath(userId, targetPath)
     end
-    DM->>PM: clearIdleTimeout()
-    DM->>H: communicator.send(message)
-    H-->>DM: output chunks (streaming)
-    H-->>DM: done event
-    DM->>SR: setDMSessionPath (first turn)
-    DM->>SR: setDMSessionName (first turn)
-    DM->>PM: setIdleTimeout(ephemeralTimeoutMs)
-    DM-->>Caller: Discord message edited with result
+    L2-->>DM: { process, wasSpawned }
+
+    DM->>L3: runTurn(process, session, ctx, { onFirstTurn })
+    L3->>PM: clearIdleTimeout()
+    L3->>H: communicator.send(message)
+    H-->>L3: output chunks (streaming)
+    H-->>L3: done event
+    L3->>SR: setDMSessionPath (first turn)
+    L3->>SR: setDMSessionName (first turn)
+    L3->>PM: setIdleTimeout(ephemeralTimeoutMs)
+    L3-->>DM: Discord message edited
+    DM-->>Caller: complete
 ```
+
+**Key design principles:**
+- **Explicit states**: `FRESH`, `CONTINUE`, `RESUME` replace boolean `isResume` flag
+- **Explicit side effects**: `archiveSession()` is called explicitly before `createDMSession()` for FRESH intents
+- **Single responsibility**: Each layer does one thing; no interleaved logic
+- **Clear data flow**: `resolveSession()` → `resolveProcess()` → `runTurn()`
 
 **Idle timeout rule:** the countdown only starts after `done`. Any new message arriving clears it immediately — so the process is never killed mid-turn or while the user is actively chatting.
 

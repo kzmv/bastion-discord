@@ -14,5 +14,9 @@
   },
   "access": {
     "allowedRoles": []
+  },
+  "redirectServer": {
+    "port": 7878,
+    "baseUrl": "http://open-claw-vm.taile4c4be.ts.net:7878"
   }
 }
