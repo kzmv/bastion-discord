@@ -34,4 +34,5 @@ export interface PromptEntry {
   name: string;
   description?: string;
   triggerString: string;
+  type: 'prompt' | 'skill';
 }

@@ -7,6 +7,7 @@ import { handleThread } from './thread.js';
 import { handleEnd } from './end.js';
 import { handleStop } from './stop.js';
 import { handleCall } from './call.js';
+import { handleSkill } from './skill.js';
 
 export { handleAutocomplete } from './autocomplete.js';
 export { resumeEntry } from './resume.js';
@@ -24,5 +25,6 @@ export async function handleCommand(
     case 'end':    return handleEnd(interaction, guild, config);
     case 'stop':   return handleStop(interaction, guild, config);
     case 'call':   return handleCall(interaction, guild, config);
+    case 'skill':  return handleSkill(interaction, guild, config);
   }
 }

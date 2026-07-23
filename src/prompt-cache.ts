@@ -21,7 +21,7 @@ async function listPromptsFromDisk(config: ResolvedConfig): Promise<PromptEntry[
         for (const e of entries.filter(e => e.isDirectory())) {
           if (!seen.has(e.name)) {
             seen.add(e.name);
-            results.push({ name: e.name, triggerString: `/skill:${e.name}` });
+            results.push({ name: e.name, triggerString: `/skill:${e.name}`, type: 'skill' });
           }
         }
       } catch {}
@@ -40,7 +40,7 @@ async function listPromptsFromDisk(config: ResolvedConfig): Promise<PromptEntry[
         const entries = await readdir(d, { withFileTypes: true });
         for (const e of entries.filter(e => e.isFile() && e.name.endsWith('.md'))) {
           const name = e.name.slice(0, -3);
-          if (!seen.has(name)) { seen.add(name); results.push({ name, triggerString: `/${name}` }); }
+          if (!seen.has(name)) { seen.add(name); results.push({ name, triggerString: `/${name}`, type: 'prompt' }); }
         }
       } catch {}
     }
@@ -49,7 +49,7 @@ async function listPromptsFromDisk(config: ResolvedConfig): Promise<PromptEntry[
         const entries = await readdir(d, { withFileTypes: true });
         for (const e of entries.filter(e => e.isDirectory())) {
           const name = `skill:${e.name}`;
-          if (!seen.has(name)) { seen.add(name); results.push({ name, triggerString: `/${name}` }); }
+          if (!seen.has(name)) { seen.add(name); results.push({ name, triggerString: `/${name}`, type: 'skill' }); }
         }
       } catch {}
     }

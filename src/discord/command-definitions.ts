@@ -72,4 +72,15 @@ export const commandDefinitions = [
         .setRequired(true)
         .setAutocomplete(true)
     ),
+
+  new SlashCommandBuilder()
+    .setName('skill')
+    .setDescription('Invoke a specialized agent skill')
+    .setDMPermission(true)
+    .addStringOption(o =>
+      o.setName('name')
+        .setDescription('Skill name')
+        .setRequired(true)
+        .setAutocomplete(true)
+    ),
 ].map(c => c.toJSON());
